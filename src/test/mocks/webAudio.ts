@@ -43,6 +43,8 @@ export class MockAudioContext {
   state = 'running'
   currentTime = 1
   sampleRate = 48000
+  baseLatency = 0.008
+  outputLatency = 0.012
   destination = new MockAudioNode()
   setSinkId = vi.fn().mockResolvedValue(undefined)
   close = vi.fn().mockResolvedValue(undefined)

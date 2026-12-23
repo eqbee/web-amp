@@ -1,15 +1,22 @@
 export type AudioInputMode = 'demo' | 'live'
 export const DEFAULT_INPUT_MODE: AudioInputMode = 'live'
 
+type MediaTrackSettingsWithLatency = MediaTrackSettings & {
+  latency?: number
+}
+
 const getUserMediaConstraints = (deviceId: string | null): MediaStreamConstraints => {
+  const audio: MediaTrackConstraints & { latency?: ConstrainDouble } = {
+    deviceId: deviceId ?? '',
+    echoCancellation: false,
+    noiseSuppression: false,
+    autoGainControl: false,
+    channelCount: 1,
+    latency: { ideal: 0 },
+  }
+
   return {
-    audio: {
-      deviceId: deviceId ?? '',
-      echoCancellation: false,
-      noiseSuppression: false,
-      autoGainControl: false,
-      channelCount: 1
-    },
+    audio,
     video: false
   }
 }
@@ -27,6 +34,12 @@ export class AudioSource {
 
   isStreamLoaded(): boolean {
     return !!this.mediaStream
+  }
+
+  getInputLatencySeconds(): number | null {
+    const track = this.mediaStream?.getAudioTracks()[0]
+    const latency = (track?.getSettings() as MediaTrackSettingsWithLatency | undefined)?.latency
+    return typeof latency === 'number' && Number.isFinite(latency) ? latency : null
   }
 
   async loadMediaStream(deviceId: string | null) {

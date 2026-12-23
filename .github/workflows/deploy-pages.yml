@@ -2,7 +2,7 @@ name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: [main]
+    branches: [main, mobile-preview]
   workflow_dispatch:
 
 permissions:
@@ -17,12 +17,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
       - run: npm ci --legacy-peer-deps
       - run: npm run build
+      - uses: actions/checkout@v4
+        with:
+          ref: mobile-preview
+          path: mobile-preview
+      - name: Build mobile preview
+        run: npm run build -- --base=/web-amp/mobile/ --outDir=../dist/mobile
+        working-directory: mobile-preview
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

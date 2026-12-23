@@ -58,7 +58,7 @@ The project also provided an opportunity to explore React and the Web Audio API 
 5. Click **Capture** to begin processing live audio.
 6. Select an amplifier and adjust the gain and equalization controls to your preference.
 
-Headphones or speakers connected directly to your audio interface are recommended to minimize latency. Start with a low output volume and increase it gradually.
+Headphones or speakers connected directly to your audio interface are recommended to minimize latency. On mobile, select the interface for both input and output when the browser exposes those choices; the phone's audio routing may otherwise add delay. Start with a low output volume and increase it gradually.
 
 ### Demo Mode
 
@@ -175,7 +175,7 @@ A reusable pull request review skill supports consistent manual and automated co
 
 ## Browser Compatibility
 
-Web Amp relies on modern browser audio capabilities, including the Web Audio API, AudioWorklet, WebAssembly, and MediaDevices APIs.
+Web Amp relies on modern browser audio capabilities, including the Web Audio API, AudioWorklet, WebAssembly, and MediaDevices APIs. Live capture requests the lowest available input latency and the audio engine uses the Web Audio `interactive` latency hint. Browsers and operating systems may ignore these hints. While capturing, Web Amp displays browser-reported capture, graph, and output latency estimates; these are not an end-to-end measurement and do not include all USB interface or device latency.
 
 Development and testing have primarily been conducted using Chrome on macOS and Android.
 

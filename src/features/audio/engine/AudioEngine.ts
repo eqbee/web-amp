@@ -16,6 +16,13 @@ export interface AudioEngineInitOptions {
   outputVolume?: number
 }
 
+export interface AudioLatencyDiagnostics {
+  sampleRate: number
+  captureLatencySeconds: number | null
+  baseLatencySeconds: number | null
+  outputLatencySeconds: number | null
+}
+
 export class AudioEngine {
   private audioContext: AudioContext | AudioContextWithOutputSelect | null = null
   private audioSource: AudioSource = new AudioSource()
@@ -26,6 +33,20 @@ export class AudioEngine {
   
   get canChangeOutputDevices(): boolean {
     return this._canChangeOutputDevice
+  }
+
+  getLatencyDiagnostics(): AudioLatencyDiagnostics | null {
+    if (!this.audioContext) {
+      return null
+    }
+
+    const { baseLatency, outputLatency, sampleRate } = this.audioContext
+    return {
+      sampleRate,
+      captureLatencySeconds: this.audioSource.getInputLatencySeconds(),
+      baseLatencySeconds: Number.isFinite(baseLatency) ? baseLatency : null,
+      outputLatencySeconds: Number.isFinite(outputLatency) ? outputLatency : null,
+    }
   }
 
   private doesBrowserSupportOutputSelection(context: AudioContext): boolean {

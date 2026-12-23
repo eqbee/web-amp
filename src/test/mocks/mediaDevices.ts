@@ -2,6 +2,7 @@ import { vi } from 'vitest'
 
 export class MockMediaStreamTrack {
   stop = vi.fn()
+  getSettings = vi.fn().mockReturnValue({ latency: 0.01 })
 }
 
 export class MockMediaStream {
@@ -12,6 +13,10 @@ export class MockMediaStream {
   }
 
   getTracks() {
+    return this.tracks
+  }
+
+  getAudioTracks() {
     return this.tracks
   }
 }

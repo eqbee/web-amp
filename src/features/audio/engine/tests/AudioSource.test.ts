@@ -22,6 +22,7 @@ describe('AudioSource', () => {
         noiseSuppression: false,
         autoGainControl: false,
         channelCount: 1,
+        latency: { ideal: 0 },
       }),
       video: false,
     }))
@@ -71,5 +72,16 @@ describe('AudioSource', () => {
 
     expect(track.stop).toHaveBeenCalledOnce()
     expect(source.isStreamLoaded()).toBe(false)
+  })
+
+  it('reports capture latency as unavailable when the browser omits it', async () => {
+    const track = new MockMediaStreamTrack()
+    track.getSettings.mockReturnValue({})
+    mockMediaDevices({ getUserMedia: vi.fn().mockResolvedValue(new MockMediaStream([track])) })
+    const source = new AudioSource()
+
+    await source.loadMediaStream('interface-1')
+
+    expect(source.getInputLatencySeconds()).toBeNull()
   })
 })

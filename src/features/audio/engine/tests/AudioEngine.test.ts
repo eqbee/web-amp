@@ -70,6 +70,12 @@ describe('AudioEngine', () => {
     const engine = await AudioEngine.create()
 
     await engine.startStream('interface-1')
+    expect(engine.getLatencyDiagnostics()).toEqual({
+      sampleRate: 48000,
+      captureLatencySeconds: 0.01,
+      baseLatencySeconds: 0.008,
+      outputLatencySeconds: 0.012,
+    })
     await engine.endStream()
 
     expect(context.createMediaStreamSource).toHaveBeenCalledOnce()

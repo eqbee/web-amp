@@ -178,7 +178,16 @@ describe('Audio components', () => {
   })
 
   it('starts and stops live audio and changes input device', async () => {
-    const engine = { startStream: vi.fn(), endStream: vi.fn() }
+    const engine = {
+      startStream: vi.fn(),
+      endStream: vi.fn(),
+      getLatencyDiagnostics: vi.fn().mockReturnValue({
+        sampleRate: 48000,
+        captureLatencySeconds: 0.01,
+        baseLatencySeconds: 0.008,
+        outputLatencySeconds: 0.012,
+      }),
+    }
     consoleMocks.context.getAudioEngine.mockResolvedValue(engine)
     consoleMocks.context.inputDevices = [
       { deviceId: 'mic-1', label: 'Microphone', kind: 'audioinput', groupId: 'group', toJSON: () => ({}) },
@@ -187,6 +196,7 @@ describe('Audio components', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Start Audio Capture/i }))
     await vi.waitFor(() => expect(engine.startStream).toHaveBeenCalledWith('default'))
+    expect(await screen.findByText(/Capture ~10.0 ms/)).toBeInTheDocument()
 
     fireEvent.change(screen.getByRole('combobox', { name: 'input-select' }), { target: { value: 'mic-1' } })
     await vi.waitFor(() => expect(engine.endStream).toHaveBeenCalled())

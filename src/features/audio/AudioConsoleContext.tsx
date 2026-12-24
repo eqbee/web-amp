@@ -8,6 +8,7 @@ export interface AudioConsoleContextValue {
   getAudioEngine: () => Promise<AudioEngine | null>
   microphonePermissionStatus: MicrophonePermissionStatus | null
   microphonePermissionError: string | null
+  markMicrophonePermissionGranted: () => void
   inputDevices: MediaDeviceInfo[] | null
   outputDevices: MediaDeviceInfo[] | null
   isLoadingAudioDevices: boolean

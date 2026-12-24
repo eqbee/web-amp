@@ -28,6 +28,21 @@ describe('useAudioPermissions', () => {
     expect(result.current.microphonePermissionStatus).toBe('unsupported')
   })
 
+  it('marks permission as granted after a successful capture when querying is unsupported', async () => {
+    const { result } = renderHook(() => useAudioPermissions())
+
+    await act(async () => {
+      await result.current.queryMicrophonePermission()
+    })
+    expect(result.current.microphonePermissionStatus).toBe('unsupported')
+
+    act(() => {
+      result.current.markMicrophonePermissionGranted()
+    })
+
+    expect(result.current.microphonePermissionStatus).toBe('granted')
+  })
+
   it('returns granted and listens for permission changes', async () => {
     const listeners = new Map<string, EventListener>()
     const permission = {

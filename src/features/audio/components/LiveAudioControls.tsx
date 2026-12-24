@@ -10,7 +10,16 @@ import { Label } from "@/components/ui/label"
 import type { AudioLatencyDiagnostics } from "../engine/AudioEngine"
 
 export function LiveAudioControls() {
-  const { isPending, getAudioEngine, inputDevices, microphonePermissionStatus, microphonePermissionError, isLoadingAudioDevices, refreshDevices, queryMicrophonePermission } = useAudioConsole()
+  const {
+    isPending,
+    getAudioEngine,
+    inputDevices,
+    microphonePermissionStatus,
+    microphonePermissionError,
+    markMicrophonePermissionGranted,
+    isLoadingAudioDevices,
+    refreshDevices,
+  } = useAudioConsole()
   const [selectedInput, setSelectedInput] = useState<string | null>(DEFAULT_AUDIO_DEVICE_ID)
   const [isRecordingLive, setIsRecordingLive] = useState(false)
   const [latencyDiagnostics, setLatencyDiagnostics] = useState<AudioLatencyDiagnostics | null>(null)
@@ -21,6 +30,9 @@ export function LiveAudioControls() {
     try {
       const engine = await getAudioEngine()
       await engine?.startStream(deviceId ?? selectedInput)
+      if (engine) {
+        markMicrophonePermissionGranted()
+      }
       setLatencyDiagnostics(engine?.getLatencyDiagnostics() ?? null)
       await refreshDevices()
     } catch (err) {
@@ -63,13 +75,7 @@ export function LiveAudioControls() {
   }
 
   async function requestMicrophoneAccess() {
-    if (!isRecordingLive) {
-      // request mic access by attempting to start a live stream
-      startAudioStream()
-    }
-
-    queryMicrophonePermission()
-    refreshDevices()
+    await startAudioStream()
   }
 
   return (

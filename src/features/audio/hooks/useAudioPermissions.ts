@@ -75,5 +75,19 @@ export function useAudioPermissions() {
     return 'unknown'
   }, [])
 
-  return { microphonePermissionStatus, queryMicrophonePermission, microphonePermissionError: error }
+  const markMicrophonePermissionGranted = useCallback(() => {
+    if (!isMountedRef.current) {
+      return
+    }
+
+    setMicrophonePermissionStatus('granted')
+    setError(null)
+  }, [])
+
+  return {
+    microphonePermissionStatus,
+    queryMicrophonePermission,
+    markMicrophonePermissionGranted,
+    microphonePermissionError: error,
+  }
 }

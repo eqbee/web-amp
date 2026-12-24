@@ -16,6 +16,7 @@ const hookMocks = vi.hoisted(() => ({
     microphonePermissionStatus: 'granted',
     microphonePermissionError: null,
     queryMicrophonePermission: vi.fn().mockResolvedValue('granted'),
+    markMicrophonePermissionGranted: vi.fn(),
   },
   devices: {
     inputDevices: [],

@@ -7,6 +7,7 @@ const consoleMocks = vi.hoisted(() => ({
     getAudioEngine: vi.fn(),
     microphonePermissionStatus: 'granted',
     microphonePermissionError: null,
+    markMicrophonePermissionGranted: vi.fn(),
     inputDevices: [] as MediaDeviceInfo[],
     outputDevices: [] as MediaDeviceInfo[],
     isLoadingAudioDevices: false,
@@ -118,6 +119,7 @@ describe('Audio components', () => {
     consoleMocks.context.outputDevices = []
     consoleMocks.context.isLoadingAudioDevices = false
     consoleMocks.context.getAudioEngine.mockReset()
+    consoleMocks.context.markMicrophonePermissionGranted.mockReset()
   })
 
   it('changes amplifier model and EQ bands', async () => {
@@ -200,5 +202,29 @@ describe('Audio components', () => {
 
     fireEvent.change(screen.getByRole('combobox', { name: 'input-select' }), { target: { value: 'mic-1' } })
     await vi.waitFor(() => expect(engine.endStream).toHaveBeenCalled())
+  })
+
+  it('hides the unsupported-permission warning after capture succeeds', async () => {
+    consoleMocks.context.microphonePermissionStatus = 'unsupported'
+    consoleMocks.context.markMicrophonePermissionGranted.mockImplementation(() => {
+      consoleMocks.context.microphonePermissionStatus = 'granted'
+    })
+    const engine = {
+      startStream: vi.fn().mockResolvedValue(undefined),
+      getLatencyDiagnostics: vi.fn().mockReturnValue(null),
+    }
+    consoleMocks.context.getAudioEngine.mockResolvedValue(engine)
+    const { rerender } = render(<LiveAudioControls />)
+
+    expect(screen.getByText('Mic access needed')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Request access' }))
+
+    await vi.waitFor(() => {
+      expect(engine.startStream).toHaveBeenCalledWith('default')
+      expect(consoleMocks.context.markMicrophonePermissionGranted).toHaveBeenCalledOnce()
+    })
+
+    rerender(<LiveAudioControls />)
+    expect(screen.queryByText('Mic access needed')).not.toBeInTheDocument()
   })
 })

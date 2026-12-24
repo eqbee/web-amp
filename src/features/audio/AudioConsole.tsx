@@ -21,7 +21,12 @@ export function AudioConsole() {
   const [canChangeOutputDevices, setCanChangeOutputDevices] = useState(false)
   const [isDemoModeEnabled, setIsDemoModeEnabled] = useState(false)
   const [selectedInputMode, changeSelectedInputMode] = useState<AudioInputMode>(DEFAULT_INPUT_MODE)
-  const { microphonePermissionStatus, queryMicrophonePermission, microphonePermissionError } = useAudioPermissions()
+  const {
+    microphonePermissionStatus,
+    queryMicrophonePermission,
+    markMicrophonePermissionGranted,
+    microphonePermissionError,
+  } = useAudioPermissions()
   const { inputDevices, outputDevices, refreshDevices, isLoadingAudioDevices } = useAudioDevices()
 
   // Dispose AudioEngine on unmount
@@ -140,6 +145,7 @@ export function AudioConsole() {
             getAudioEngine,
             microphonePermissionStatus,
             microphonePermissionError,
+            markMicrophonePermissionGranted,
             inputDevices,
             outputDevices,
             isLoadingAudioDevices,
